@@ -59,7 +59,7 @@ Root Planner 单层直接调度；其他四个角色不再派生 DevFlow 角色�
 
 所有进度、交接与结果先标识真实发送者/执行者职责，接收方单列；Planner 汇聚时保留原作者职责和原载荷，不因收件人或平台昵称改写作者。四子角色的三平台模板与角色入口遵守同一[职责标识规则](../skills/ric-devflow/references/shared/orchestration.md#职责命名与可读交接)，不新增报告字段，角色 ID、模型继承、工具、沙箱意图和配额保持不变。
 
-三平台主会话直接执行 Planner Skill，唯一负责规划、状态、原样汇聚证据与调度。四个原生执行角色保持逻辑职责，默认每角色一个可复用实例，运行时 ID 可因安全回收或受控替换变化；不以四线程常驻作为前提。独立 READY 波次可按条件临时扩容，同 Task 仍单一写入者。独立显式角色不自动创建 Root，旧 Planner 子代理停止并完整交接后才接管。具体容量、替换、取消作用域和上限仅在[生命周期](../skills/ric-devflow/references/shared/agent-lifecycle.md)维护。
+主会话直接执行 Planner Skill，唯一负责规划、状态、原样汇聚证据与调度。四种子角色保持逻辑职责，Alma 依[实际宿主能力](../skills/ric-devflow/references/platforms/alma.md#角色路由)核验执行路由及权限。默认每角色一个可复用实例，运行时 ID 可因安全回收或受控替换变化；不以四线程常驻作为前提。独立 READY 波次可按条件临时扩容，同 Task 仍单一写入者。独立显式角色不自动创建 Root，旧 Planner 子代理停止并完整交接后才接管。具体容量、替换、取消作用域和上限仅在[生命周期](../skills/ric-devflow/references/shared/agent-lifecycle.md)维护。
 
 范围内开发请求隐式选择 ric-devflow，按任务分类、宿主/身份、范围、可用性与必要恢复的顺序准备；主会话进入 Planner 后按实际 ID 主动调用或恢复所需子角色，收到完整结果后继续，直至完成、阻塞或必要用户决定。批准与实际操作授权不因主动派发而省略，子代理不递归；文案要求不能宣称为宿主强制开关。
 

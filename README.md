@@ -4,7 +4,7 @@
 
 **把一次编码请求，升级成可审计、可接管、可交付的软件工程闭环。**
 
-面向 Codex、Claude Code 和 ZCode 的六 Skill 发布包：一个准备入口，加规划、独立审核、独立测试、受控实现和只读研究五个业务角色。
+六 Skill 发布包包含一个准备入口，加规划、独立审核、独立测试、受控实现和只读研究五个业务角色。为 Codex、Claude Code 和 ZCode 提供原生角色模板，Alma 按当前宿主能力路由。
 
 ![Codex Skills](https://img.shields.io/badge/Codex-Skills-111827?style=flat-square)
 ![Instruction Only](https://img.shields.io/badge/Architecture-Instruction--Only-2563EB?style=flat-square)
@@ -31,7 +31,7 @@ npx skills add lichong-a/ric-dev-workflow-skills -g
 使用 ric-devflow，帮我完成当前项目的开发任务。
 ```
 
-Codex 可显式使用 `$ric-devflow`，Claude Code 可使用 `/ric-devflow`。入口会确认当前宿主，检查并补齐同源缺件，配置所需原生角色，再按下一次必要交接验证调用。文件与配置正确但当前会话仍未加载角色或无调用能力时，会明确提醒重启当前 Agent，并提供在同一项目重新调用 Skill 的恢复说明。安装文件齐备不等于原生角色已经加载。
+Codex 可显式使用 `$ric-devflow`，Claude Code 可使用 `/ric-devflow`。入口会确认当前宿主、检查并补齐同源缺件，再按下一次必要交接验证调用。Alma 使用其[宿主参考](skills/ric-devflow/references/platforms/alma.md)，实际能执行哪些子角色取决于工具和权限。文件与配置正确但当前会话仍未加载角色或无调用能力时，会明确提醒重启当前 Agent，并提供在同一项目重新调用 Skill 的恢复说明。安装文件齐备不等于原生角色已经加载。
 
 ## 为什么是 DevFlow
 
@@ -177,7 +177,7 @@ Skill 按“入口分类 → 选中角色 → 当前动作参考 → 必要模�
 
 用户明示时限、业务 SLA 或外部硬截止只在给定范围内约束总时间；此时才固定真实起点、原预算/截止与必要观察证据，按最早适用截止的剩余时间及宿主最短等待能力分段，不重置或扩大。工具/命令/网络的必要超时独立适用，不能推导默认动作总截止。保留诊断所需的真实时间戳，无明确时限不强制逐段计时；进度、报告生成/保存时间不能替代完整 terminal 回执和目标证据，内部未知耗时不倒推，历史失败不改判。具体判定与恢复仅在[等待规则](skills/ric-devflow/references/shared/orchestration.md#等待恢复与中断)维护。
 
-三个平台统一由主会话担任 Planner，固定 Reviewer、Tester、Implementer、Researcher 四种职责，默认每角色一个实例并优先复用。固定职责不要求常驻线程或永久相同 ID：配额不足、无恢复接口等情况，在旧动作结束、结果与副作用保全后可安全回收或受控替换，不重做旧动作。用户取消按作用范围保持停止，独立新 Root 不被旧任务的局部取消误阻塞。已批准的两个独立 READY Task 在隔离、资源和收益条件满足时，可增加一个临时同角色实例；工作流最多四个打开实例，服从更严格宿主限制，不修改全局上限。每个新集成 SHA 仍逐一验证，不把减少创建或允许并行当作已证明提速。入口见[会话复用](skills/ric-devflow/references/shared/orchestration.md#按需派发与会话复用)，具体容量、替换和取消仅按需读[实例生命周期](skills/ric-devflow/references/shared/agent-lifecycle.md)。
+完整研发统一由主会话担任 Planner，固定 Reviewer、Tester、Implementer、Researcher 四种职责，默认每角色一个实例并优先复用。固定职责不要求常驻线程或永久相同 ID：配额不足、无恢复接口等情况，在旧动作结束、结果与副作用保全后可安全回收或受控替换，不重做旧动作。用户取消按作用范围保持停止，独立新 Root 不被旧任务的局部取消误阻塞。已批准的两个独立 READY Task 在隔离、资源和收益条件满足时，可增加一个临时同角色实例；工作流最多四个打开实例，服从更严格宿主限制，不修改全局上限。每个新集成 SHA 仍逐一验证，不把减少创建或允许并行当作已证明提速。入口见[会话复用](skills/ric-devflow/references/shared/orchestration.md#按需派发与会话复用)，具体容量、替换和取消仅按需读[实例生命周期](skills/ric-devflow/references/shared/agent-lifecycle.md)。
 
 首次 G2 前在原 Task notes/规划说明列出预计实际写集、独占资源和冲突，冲突连通分量各自串行；共同父目录或共同只读输入本身不冲突，未知则串行。流只是调度约束，跨流仍按原 Task 有效证据解锁，按拓扑顺序再稳定 Task ID 选择最多两个 READY Task，不把 A1→B1→A2 压成流级假环。每角色最多两个、总计最多四个打开实例，同时最多一个仍打开的临时实例；四默认实例满额先安全回收，研究本身不扩容。测试计划声明端口、数据库命名空间与事务/迁移、构建、fixture、输出、快照和清理，不同表不单独证明隔离；所有 Tester 合计最多两个进程组，保全全部退出码并仅清理自有进程。
 
@@ -228,7 +228,7 @@ npx skills add . --skill ric-devflow -a claude-code
 npx skills add . --skill ric-devflow ric-devflow-planner ric-devflow-reviewer ric-devflow-tester ric-devflow-implementer ric-devflow-researcher -a claude-code -g
 ```
 
-同一场景只选择一条命令。`-g` 明确用户范围；未指定时可能提示选择范围，必须保持已预检的项目范围，在其他项目使用时给可信 checkout 的实际路径。`--skill '*'` 选择全部六 Skill 时也必须预检这六项的全部目标；避免使用会选择所有 Agent 的 `--all`。ZCode CLI 支持未核验，采用下方普通复制及官方管理入口。后续 bootstrap 补缺仍按逻辑发现位置确定范围，不能由解析后的源路径推断用户级安装。
+同一场景只选择一条命令。`-g` 明确用户范围；未指定时可能提示选择范围，必须保持已预检的项目范围，在其他项目使用时给可信 checkout 的实际路径。`--skill '*'` 选择全部六 Skill 时也必须预检这六项的全部目标；避免使用会选择所有 Agent 的 `--all`。ZCode 与 Alma 的此安装器支持情况未核验，采用下方普通复制或宿主已确认的管理入口。后续 bootstrap 补缺仍按逻辑发现位置确定范围，不能由解析后的源路径推断用户级安装。
 
 只装入口后，主会话按[准备与恢复](skills/ric-devflow/references/bootstrap.md)核验同源固定候选，补齐当前任务必需角色和当前宿主配置；现存包字节不匹配、没有包含新布局的固定来源或尚未加载时准确报告缺口。仅安装入口不保证自动准备必然成功，也不代表任何业务 Gate 已过。
 
@@ -241,6 +241,7 @@ npx skills add . --skill ric-devflow ric-devflow-planner ric-devflow-reviewer ri
 | Codex | 项目 `.agents/skills` | `~/.agents/skills` | 同范围 `.codex/agents` |
 | Claude Code | 项目 `.claude/skills` | `~/.claude/skills` | 同范围 `.claude/agents` |
 | ZCode | 跟随宿主实际发现的项目逻辑位置 | `~/.zcode/skills`，刷新核验 | 官方用户 `~/.zcode/agents` |
+| Alma | 以当前项目实际发现位置为准 | 以宿主实际发现位置为准 | 使用宿主已启用的执行类型或专用角色 |
 
 旧 ZCode 官方随包文档记录过 `.agents/skills` 发现能力；对当前版本仍以宿主发现结果为准。项目入口的 ZCode 例外只允许必要原生角色定义写用户 agents，六 Skill 不因此迁至用户范围。
 
@@ -271,7 +272,9 @@ Windows 可在确认全部目标缺失后，通过文件管理器普通复制这
 
 ### 准备当前平台原生角色
 
-入口只读取当前平台一份参考：[Codex](skills/ric-devflow/references/platforms/codex.md)、[Claude Code](skills/ric-devflow/references/platforms/claude-code.md)、[ZCode](skills/ric-devflow/references/platforms/zcode.md)。原生源在入口 `assets/agents/<platform>/`；完整开发核验六 Skill 与四个原生子角色，独立角色只核验所需定义和闭包，Planner 不要求原生定义。
+入口按需读取当前平台参考：[Codex](skills/ric-devflow/references/platforms/codex.md)、[Claude Code](skills/ric-devflow/references/platforms/claude-code.md)、[ZCode](skills/ric-devflow/references/platforms/zcode.md) 或 [Alma](skills/ric-devflow/references/platforms/alma.md)。前三个宿主的原生模板在入口 `assets/agents/<platform>/`。完整研发核验六 Skill 与四种子角色所需的定义或路由，独立角色核验自身闭包。Planner 由主会话直接执行。
+
+Alma 下轻量维护由主会话直接完成。需要正式子角色交接时核验实际模型、工具与角色权限。审核路由只有在宿主能强制限制为 Read/Grep/Glob 时可用。角色权限或能力缺口会阻塞依赖它的动作。
 
 四个原生子角色的 Codex ID 为 `ric_devflow_<role>`，Claude/ZCode 为 `ric-devflow-<role>`，包含新增 researcher；Planner Skill 由主会话直接执行，不再分发 Planner 子代理模板。模型保持继承，模板不固定思考等级；Reviewer 偏好 high、Tester/Implementer 偏好 xhigh，Researcher 继承宿主设置，由主会话按实际能力协商，不换模型。首次确定参数、能力变化或明确不兼容时才读取[思考兼容](skills/ric-devflow/references/shared/reasoning-compatibility.md)，例如接入层已确认支持 max 而拒绝 xhigh 时才映射。Reviewer/Researcher 保持只读，Tester/Implementer 保持受限写入意图，不改用户全局并发、模型、权限或禁用设置。
 
@@ -283,7 +286,7 @@ Claude/ZCode Reviewer 仅 Read/Grep/Glob，Tester/Implementer 加 Bash/Edit/Writ
 
 文件与配置正确但当前会话缺少目标角色或调用能力时，入口会明确提醒“请重启当前 Agent，并在同一项目重新调用 Skill”，列出宿主、受影响角色、已核验路径和原反馈，停止依赖该角色的动作。只有工具缺失且原因未知时，说明重启后仍需验证；配置错误、禁用、权限、来源冲突、并发、网络及角色启动后的业务失败分别处理，不统一归因为需重启。已可调用时直接继续，不强制重启。
 
-恢复说明保留原任务与约束/批准、仓库、安装范围、固定源 SHA、已完成阶段和下一动作；无 Root 时提供可复制说明，已有 Root 沿用原恢复机制。重启后重新核验当前会话，复用正确文件，不重复安装或已完成动作；仍失败则报告新的具体缺口，不循环要求重启。不自动关闭客户端、不用通用 Agent 冒充、不反转禁用设置、不借脚本绕过。完整规则见[加载与调用核验](skills/ric-devflow/references/bootstrap.md#文件加载调用分别核验)。
+恢复说明保留原任务与约束/批准、仓库、安装范围、固定源 SHA、已完成阶段和下一动作；无 Root 时提供可复制说明，已有 Root 沿用原恢复机制。重启后重新核验当前会话，复用正确文件，不重复安装或已完成动作；仍失败则报告新的具体缺口，不循环要求重启。不自动关闭客户端，不用未经核验的通用 Agent 冒充角色，不反转禁用设置，不借脚本绕过。完整规则见[加载与调用核验](skills/ric-devflow/references/bootstrap.md#文件加载调用分别核验)。
 
 模型兼容与会话复用资料核验日为 2026-10-06；配置与文档验证不等于原生实机运行。依据见入口平台参考；实际执行与未运行项见[验证报告](docs/DEVFLOW_SKILLS_VALIDATION.md)。
 
@@ -477,4 +480,4 @@ done
 
 ## 当前状态
 
-本包是纯指令式三平台适配源码：六个发布 Skill、五个业务角色，保持 Compact v2/v1、原 Schema、Gate、职责分离和真实 SHA 证据要求。标准安装器、用户级真实安装和三平台原生加载/调用未由文件检查证明。完整交付状态以绑定当前受检对象的独立报告为准。
+本包是纯指令式适配源码，包含六个发布 Skill 和五个业务角色。Codex、Claude Code、ZCode 提供原生模板，Alma 按实际能力路由。Compact v2/v1、原 Schema、Gate、职责分离和 SHA 证据要求继续适用。标准安装器、用户级真实安装和宿主加载/调用须以各自实测为准。完整交付状态以绑定当前受检对象的独立报告为准。

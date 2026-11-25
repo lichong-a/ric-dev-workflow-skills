@@ -7,6 +7,7 @@
 | 工具 | 最低要求 | 适用场景 |
 | --- | --- | --- |
 | Codex、Claude Code、ZCode | 暂无已核定的最低发行版本。当前宿主须能发现 Skill。完整研发还须能加载、调用原生子代理并返回结果。 | 选择实际使用的一个宿主，按 README 的宿主安装与加载步骤核验。 |
+| Alma | 当前宿主须能发现 Skill。派发时需提供实际角色路由、权限控制和结果取得方式，模型采用当前生效设置或目录中的有效 ID。 | 轻量维护只需当前动作能力。独立角色及完整研发按[Alma 参考](../skills/ric-devflow/references/platforms/alma.md)核验。 |
 | `skills` 安装器 | 暂无已核定的最低发行版本。确认所选版本支持当前宿主、`add`、安装范围、来源及文档示例所需的选择参数。 | 通过 `npx skills` 安装时适用。 |
 | Node.js、npm / `npx` | 下方已核验的安装器包清单要求 Node.js 22.20.0 或更新版本。所选 npm 须兼容该 Node.js 并提供 `npx`。 | 使用其他安装器发行版时，核对其 `package.json` 的 `engines.node`。 |
 | Bash、文件工具或 PowerShell | 暂无已核定的最低发行版本。Bash 路径使用数组、`set -Eeuo pipefail`、`mkdir`、`cp` 和 `diff`。PowerShell 路径使用 `Copy-Item -LiteralPath -Recurse`。 | 仅在执行对应平台的普通复制命令时适用。 |
