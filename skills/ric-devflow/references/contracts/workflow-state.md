@@ -32,8 +32,8 @@ PLANNED -> READY -> IN_PROGRESS -> CODE_REVIEW -> APPROVED -> MERGED
 - 只有在全部依赖满足下述“有效依赖”、Task 的 base SHA 是最新已验证集成 SHA，且其写入区域只有一个所有者时，Task 才能进入 `READY`。
 - `APPROVED` 要求当前 `base_sha..head_sha` 已通过代码审核。
 - `VERIFIED` 要求合并后集成 SHA 已有覆盖该 Task 的有效增量测试 `PASS`；集成完成后保持此状态以解锁依赖，不立即转为 `DONE`。
-- `READY_TO_MERGE` 要求同一集成 SHA 已通过完整验证和发布审核。
-- `DONE` 对 Task 与 Root 均要求当前交付的目标分支 SHA 已有有效冒烟 `PASS`，且没有未解决的阻塞发现、Defect 或过期证据；由 Planner 在关闭时将对应 Task、随后 Root 置为 `DONE`。
+- `READY_TO_MERGE` 要求实际发布候选的完整验证以及对当前目标基线、候选和证据的独立发布审核。发现目标或候选变化时暂停合并，按[目标基线与发布候选](git-policy.md#目标基线与发布候选)恢复有效证据。
+- `DONE` 对 Task 与 Root 均要求实际目标 SHA 与获批发布候选的对应关系已核验、该目标 SHA 已有有效冒烟 `PASS`，且没有未解决的阻塞发现、Defect 或过期证据。由 Planner 在关闭时将对应 Task、随后 Root 置为 `DONE`。
 - 行为性 Spec 变更会使 Root Issue 返回 `SPEC_REVIEW`，并按 `change-control.md` 使下游状态失效。
 - 不得因为产物很小就跳过状态。FAST 交付可以压缩产物和合并审核轮次，但必须保留相同证据。
 

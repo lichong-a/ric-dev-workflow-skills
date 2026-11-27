@@ -42,10 +42,10 @@
 
 G6 通过后 Task 保持 `VERIFIED` 以解锁依赖。G5 后补改测试也须重新绑定审核、集成与验证；补证期间撤销受影响 Task 的有效已验证状态，无关 Task 不重置。
 
-失败必须先归类为 `SPEC`、`TEST`、`IMPLEMENTATION`、`ENVIRONMENT`、`BASELINE`、`SCOPE_CHANGE` 或 `UNKNOWN`，再路由给相应角色。同一个问题连续三轮未解决时，停止叠加补丁并针对实际失败归因；不自动重新规划或拆 Task。同一产物和审核模式连续两次 `REQUEST_CHANGES` 仍未收敛时，先暂停送审、汇总 Finding 并针对性修正；两种计数独立且不因拆分/换号清零。
+失败必须先归类为 `SPEC`、`TEST`、`IMPLEMENTATION`、`ENVIRONMENT`、`BASELINE`、`SCOPE_CHANGE` 或 `UNKNOWN`，再路由给相应角色。跨 Task 的系统级缺陷按[归因与独立复验](../../ric-devflow/references/shared/orchestration.md#defect-归因)跟进。同一个问题连续三轮未解决时，停止叠加补丁并针对实际失败归因；不自动重新规划或拆 Task。同一产物和审核模式连续两次 `REQUEST_CHANGES` 仍未收敛时，先暂停送审、汇总 Finding 并针对性修正；两种计数独立且不因拆分/换号清零。
 
 ## 4. 完整验证、发布审核与关闭
 
-所有 Task 均已验证后，先核对末 Task 条件批次是否已交付当前有效的独立 G7；有则引用，无则请求 Tester 对精确集成 SHA 执行尚缺的完整验证。随后由 Reviewer 对同一 SHA 和当前全部证据执行 `RELEASE_REVIEW`。只有发布审核通过且操作处于现有授权范围内，才能合并到仓库事实确定的目标分支。合并后仍单独要求 Tester 对目标 SHA 执行 Smoke Test。
+所有 Task 均已验证后，按[目标基线与发布候选](../../ric-devflow/references/contracts/git-policy.md#目标基线与发布候选)固定真实目标基线和拟合入候选。先核对末 Task 条件批次的 G7 和其他独立证据对该候选的覆盖，再请求 Tester 完成尚缺的验证。由 Reviewer 对当前目标基线、发布候选和全部适用证据执行 `RELEASE_REVIEW`。只有 G8 有效且具备授权时，才通过能约束该基线和候选的仓库机制更新目标。目标漂移时按同一契约补证。合并后核对真实落地结果，并单独委派 Tester 对实际目标 SHA 执行 G9。
 
 只有 G0 至 G10 中所有适用证据都保持有效、目标 SHA 冒烟已通过、没有阻断 Finding 或 Defect，并且回滚、迁移、配置和文档义务都已完成时，才能先将当前交付对应 Task、随后 Root 设置为 `DONE`；不能在 Task 集成后提前关闭。

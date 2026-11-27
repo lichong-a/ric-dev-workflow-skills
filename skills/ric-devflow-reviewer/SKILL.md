@@ -52,7 +52,7 @@ description: 仅在用户显式调用、Planner 或轻量维护主会话精确�
 
 ## 必需输入与前置检查
 
-完整研发必须提供 Root Issue ID、审核对象路径或身份、当前 Spec 版本，以及对应模式所需的证据；独立轻量维护采用前述实际范围输入，Root/Spec可不适用。`CODE_REVIEW` 还必须提供 Task ID、真实代码作者的 Implementation Report（可以包含 Tester 署名的测试代码报告），以及精确完整的 `base_sha` 和 `head_sha`；接受原 Task 的测试代码候选和已归因测试类 Defect，不要求冒充实现类问题。`RELEASE_REVIEW` 必须提供精确集成 SHA 和全部当前有效的 Review/Test Report；基线与测试模式必须提供其声明的版本、SHA、命令和证据。
+完整研发必须提供 Root Issue ID、审核对象路径或身份、当前 Spec 版本，以及对应模式所需的证据；独立轻量维护采用前述实际范围输入，Root/Spec可不适用。`CODE_REVIEW` 还必须提供 Task ID、真实代码作者的 Implementation Report（可以包含 Tester 署名的测试代码报告），以及精确完整的 `base_sha` 和 `head_sha`；接受原 Task 的测试代码候选和已归因测试类 Defect，不要求冒充实现类问题。`RELEASE_REVIEW` 必须提供[目标基线与发布候选](../ric-devflow/references/contracts/git-policy.md#目标基线与发布候选)的精确身份、集成来源和全部当前有效的 Review/Test Report。基线与测试模式须提供各自声明的版本、SHA、命令和证据。
 
 增量复审还必须提供上一份 Review、应由新 Review `supersedes` 的审核身份、待关闭 Finding ID、精确变更 Delta 及受影响邻域。完整产物应通过路径、版本和不可变身份引用；不得要求 Planner 重贴与当前审核无关的完整对话历史。
 

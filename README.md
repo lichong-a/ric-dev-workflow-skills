@@ -95,8 +95,8 @@ flowchart TB
 
     subgraph RELEASE["03 · 最终验收"]
         direction LR
-        T3("Tester<br/>完整验证集成结果")
-        R4("Reviewer<br/>审核发布证据")
+        T3("Tester<br/>完整验证发布候选")
+        R4("Reviewer<br/>审核候选与目标基线")
         P3("Planner<br/>合并实际目标分支")
         T4("Tester<br/>冒烟验证目标 SHA")
         P4("Planner<br/>核对证据 · 关闭需求")
@@ -147,7 +147,7 @@ DevFlow 不假设项目从零开始。进入既有仓库时，它会先识别生
 
 ### 2. 证据跟着版本和 SHA 走
 
-Spec、用户批准、Review、Implementation Report 和 Test Report 都有明确身份。代码审核绑定精确的 `base_sha..head_sha`，测试绑定 `tested_sha`，发布审核绑定集成 SHA。分支名移动、行为变化或证据过期时，对应门禁会失效，而不是继续沿用一份“看起来通过”的旧结论。
+Spec、用户批准、Review、Implementation Report 和 Test Report 都有明确身份。代码审核绑定精确的 `base_sha..head_sha`，测试绑定 `tested_sha`，发布审核同时绑定实际目标基线和拟合入的候选 SHA。目标前移时重新固定候选，补齐受影响的验证与审核，按实际差异复用证据。合并后再在实际目标 SHA 上冒烟。详见[目标基线与发布候选](skills/ric-devflow/references/contracts/git-policy.md#目标基线与发布候选)。
 
 每个 Root 默认只使用一个功能分支兼作集成分支，优先复用已确认分支；新建名称遵循仓库约定，无规范时用 `feature/<REQ-ID>`。就绪 Task 通过 `git worktree add --detach <path> <base_sha>` 按需隔离，不按 Task、角色或返修轮次创建临时分支。同一 Task 的实现和测试串行复用工作区，互不冲突的 Task 仍可并行；Planner 按精确候选 SHA 集成。换基线或回收前保全全部已发布候选，squash 时先保存并验证可恢复的持久 bundle。详见[Git 与 worktree 策略](skills/ric-devflow/references/contracts/git-policy.md)。
 
