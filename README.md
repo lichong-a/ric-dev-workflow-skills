@@ -50,17 +50,14 @@ RIC DevFlow Skills 按实际影响选择轻量维护或完整研发。目标清�
 
 **Planner 统一调度，Researcher 按明确缺口核验事实，Reviewer 独立把关，Tester 用证据验证，Implementer 在批准范围内实现。**
 
-下图展示完整研发路径；轻量维护按其有限清单直接交付。下图按「需求与计划 → 单个 Task 交付 → 最终验收」展开。同色节点代表同一角色，实线表示通过后推进，虚线表示退回、可选研究或继续下一项 Task。Researcher 只在明确问题出现时提供来源与建议，不增加阶段门禁；所有角色动作都由同一个 Planner 调度，完成后向它回传结果。
+下图展示完整研发的推进顺序。实线表示满足当前条件后推进，虚线表示返修、重验或继续下一项 Task。Root Planner 统一调度，轻量维护按自己的清单直接交付。
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "Noto Sans CJK SC, Microsoft YaHei, Arial", "fontSize": "16px", "lineColor": "#94a3b8", "primaryTextColor": "#1e293b", "clusterBkg": "#f8fafc", "clusterBorder": "#cbd5e1", "edgeLabelBackground": "#ffffff"}, "flowchart": {"curve": "basis", "nodeSpacing": 28, "rankSpacing": 36, "padding": 14}}}%%
 flowchart TB
-    accTitle: DevFlow 五角色协作与返修流程
-    accDescr: Planner 统一调度，依次完成需求与计划、单个 Task 交付和最终验收。Researcher 只在明确缺口时返回来源与建议。Reviewer 独立审核，Tester 设计测试并验证，实现类问题由 Implementer 修复。审核退回和测试失败交由 Planner 归因，再修正并重新审核或验证。
-    START([用户提出需求]) --> PREP
-    Q("Researcher<br/>按明确缺口核验事实")
-    P1 -. 明确事实缺口 .-> Q
-    Q -. 来源与建议 .-> P1
+    accTitle: DevFlow 完整研发流程
+    accDescr: Planner 统一调度需求与计划、Task 交付和最终验收。Reviewer 独立审核，Tester 设计测试并验证。最终验收在固定目标基线和发布候选后开始，合入后验证实际目标 SHA。
+    START([完整研发请求]) --> PREP
 
     subgraph PREP["01 · 需求与计划"]
         direction LR
@@ -71,7 +68,7 @@ flowchart TB
         R2("Reviewer<br/>审核测试计划")
         P1 --> R1 --> U --> T1 --> R2
         R1 -. 修订需求 .-> P1
-        R2 -. 修订计划 .-> T1
+        R2 -. Planner 转交修订 .-> T1
     end
 
     PREP --> TASK
@@ -87,20 +84,23 @@ flowchart TB
         R3 -. 需修改 .-> FIX
         T2 -. 测试失败 .-> FIX
         FIX -. 实现修复 .-> I
-        FIX -. 测试修正 .-> T2
-        T2 -. 通过，分配下一 Task .-> I
+        FIX -. Tester 修正测试代码后送审 .-> R3
+        FIX -. 仅需复验 .-> T2
+        T2 -. 通过后安排下一 Task .-> I
     end
 
     TASK -->|所有 Task 均已验证| RELEASE
 
     subgraph RELEASE["03 · 最终验收"]
         direction LR
+        RC("Planner<br/>固定目标基线与发布候选")
         T3("Tester<br/>完整验证发布候选")
         R4("Reviewer<br/>审核候选与目标基线")
-        P3("Planner<br/>合并实际目标分支")
-        T4("Tester<br/>冒烟验证目标 SHA")
+        P3("Planner<br/>核对基线 · 合入候选")
+        T4("Tester<br/>冒烟验证实际目标 SHA")
         P4("Planner<br/>核对证据 · 关闭需求")
-        T3 --> R4 --> P3 --> T4 --> P4
+        RC --> T3 --> R4 --> P3 --> T4 --> P4
+        P3 -. 目标基线或候选变化 .-> RC
     end
 
     RELEASE --> DONE([交付完成])
@@ -109,14 +109,12 @@ flowchart TB
     classDef reviewer fill:#f5f3ff,stroke:#8b5cf6,color:#5b21b6,stroke-width:2px
     classDef tester fill:#ecfdf5,stroke:#10b981,color:#065f46,stroke-width:2px
     classDef implementer fill:#fff7ed,stroke:#f59e0b,color:#9a3412,stroke-width:2px
-    classDef researcher fill:#fff1f2,stroke:#f43f5e,color:#9f1239,stroke-width:2px
     classDef user fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-width:1.5px
     classDef terminal fill:#0f172a,stroke:#0f172a,color:#ffffff,stroke-width:2px
-    class P1,P2,P3,P4,FIX planner
+    class P1,P2,P3,P4,FIX,RC planner
     class R1,R2,R3,R4 reviewer
     class T1,T2,T3,T4 tester
     class I implementer
-    class Q researcher
     class U user
     class START,DONE terminal
     style PREP fill:#f8fafc,stroke:#cbd5e1,stroke-width:1px,rx:12,ry:12
@@ -124,7 +122,26 @@ flowchart TB
     style RELEASE fill:#f8fafc,stroke:#cbd5e1,stroke-width:1px,rx:12,ry:12
 ```
 
-> **如何读回路：** 审核不通过或测试失败时，先回到 Planner 归因，再交给负责的角色修正；新代码必须重新审核、重新验证。图中展开了常见的实现/测试返修；Spec、范围或测试计划中的预期/环境变化须复核受影响的批准，环境或授权缺失则记录 `BLOCKED` 和恢复条件。最终验收失败同样走这个回路，不能直接进入「交付完成」。门禁的适用范围与证据复用规则见[门禁策略](skills/ric-devflow/references/contracts/gate-policy.md)。
+审核或测试发现问题时，由 Planner 归因并安排返修。测试代码变更与生产代码变更都要对新候选复审、重新集成和验证。目标基线或候选变化时，先核对实际差异，再补齐受影响的发布证据。环境或授权缺失时，记录 `BLOCKED` 和恢复条件。 [门禁策略](skills/ric-devflow/references/contracts/gate-policy.md) · [测试代码交付](skills/ric-devflow/references/shared/test-code-delivery.md)
+
+### 按需研究
+
+规划、审核、测试或实现时都可能遇到事实缺口。Reviewer、Tester 和 Implementer 可以向 Planner 提报具体问题，并在各自职责内引用研究证据。Planner 先核对已有证据，有明确缺口时直接委派 Researcher。用户也可显式调用 Researcher 做独立研究，报告直接返回给调用者。 [角色边界](skills/ric-devflow/references/contracts/role-boundaries.md#单层调度不递归研发) · [共享研究规则](skills/ric-devflow/references/shared/research.md)
+
+```mermaid
+flowchart LR
+    accTitle: DevFlow 各阶段的研究交接
+    accDescr: Reviewer、Tester 和 Implementer 可把事实缺口交给 Planner。Planner 核对已有证据，必要时直接委派 Researcher，再将相关报告引用交给需要的角色。
+    WORK["Reviewer / Tester / Implementer"] -->|提报事实缺口| PLAN["Root Planner<br/>核对已有证据与缺口"]
+    PLAN -->|按需委派| RESEARCH["Researcher<br/>只读核验事实"]
+    RESEARCH -. 原始报告 .-> PLAN
+    PLAN -. 共享相关证据引用 .-> WORK
+
+    classDef planner fill:#eff6ff,stroke:#3b82f6,color:#1e3a8a,stroke-width:2px
+    classDef researcher fill:#fff1f2,stroke:#f43f5e,color:#9f1239,stroke-width:2px
+    class PLAN planner
+    class RESEARCH researcher
+```
 
 | 角色 | 默认调用方式 | 核心职责 | 写入边界 |
 |---|---|---|---|
@@ -133,7 +150,7 @@ flowchart TB
 | `ric-devflow-reviewer` | 仅显式调用或由 Planner 委派 | 独立审核基线、Spec、测试计划、代码和发布证据 | 只读；只返回 `APPROVE`、`REQUEST_CHANGES` 或 `BLOCKED` |
 | `ric-devflow-tester` | 仅显式调用或由 Planner 委派 | 测试计划、特征测试、集成/E2E/回归验证、缺陷证据 | 只写测试及自身证据；不改生产代码 |
 | `ric-devflow-implementer` | 仅显式调用或由 Planner 委派 | 在一个已批准 Task 和变更预算内完成最小完整实现 | 只处理获批范围；不改 Spec、不自审、不合并 |
-| `ric-devflow-researcher` | 仅显式研究或 Planner 明确事实缺口委派 | 只读调查仓库与公开官方资料，区分事实、推断、建议及未知项 | 不写文件、不批准、不解锁 Task/Gate、不派生 |
+| `ric-devflow-researcher` | 用户显式调用，或由 Planner 针对明确事实缺口委派 | 只读调查仓库与公开官方资料，为相关角色提供可引用的事实、推断、建议及未知项 | 不写文件、不批准、不解锁 Task/Gate、不派生 |
 
 ## 核心卖点
 
